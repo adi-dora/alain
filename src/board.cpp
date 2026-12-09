@@ -20,7 +20,7 @@ void Board::initialize_board64() {
     full_board |= b_pawns64;
     w_rooks64 = static_cast<unsigned long long>(0b10000001) << 56;
     full_board |= w_rooks64;
-    b_rooks64 = 0b100000001;
+    b_rooks64 = 0b10000001;
     full_board |= b_rooks64;
     w_knights64 = static_cast<unsigned long long>(0b01000010) << 56;
     full_board |= w_knights64;
@@ -38,5 +38,9 @@ void Board::initialize_board64() {
     full_board |= w_kings64;
     b_kings64 = 0b00001000;
     full_board |= b_kings64;
+}
+
+std::pair<std::vector<std::string>*, std::bitset<64>> Board::get_board() const {
+    return {_board, full_board};
 }
 

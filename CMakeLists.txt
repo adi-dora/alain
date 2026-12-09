@@ -3,16 +3,12 @@ project(alain)
 
 set(CMAKE_CXX_STANDARD 23)
 
-add_executable(alain main.cpp
-        include/alain/board.h
-        src/board.cpp
-        include/alain/engine.h
-        src/engine.cpp)
+add_library(alain src/board.cpp src/engine.cpp)
+add_executable(alain_exe main.cpp)
 
-target_include_directories(alain PRIVATE include)
+target_include_directories(alain PUBLIC include)
 
 # gtest library
-
 include(FetchContent)
 FetchContent_Declare(
         googletest
@@ -23,9 +19,10 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 
-add_executable(run_tests tests/board.cpp
-        tests/board.cpp)
-target_link_libraries(run_tests PRIVATE GTest::gtest_main)
+add_executable(run_tests
+        tests/board.cpp
+        )
+target_link_libraries(run_tests PRIVATE alain GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(run_tests)
