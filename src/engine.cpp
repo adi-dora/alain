@@ -4,9 +4,7 @@
 
 #include "alain/engine.h"
 
-Engine::Engine(PlayerTurn c) {
-    _color = c;
-    board = new Board();
-
+Engine::Engine(Board* board) {
+    _board = board;
 
 }

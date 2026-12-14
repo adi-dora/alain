@@ -9,15 +9,13 @@
 
 class Engine {
 public:
-    Engine(PlayerTurn color);
+    Engine(Board* board);
     ~Engine();
     Engine(const Engine& other);
     std::string get_move();
 
 private:
-    Board* board;
-    PlayerTurn _color;
-
+    Board* _board;
 
 };
 
