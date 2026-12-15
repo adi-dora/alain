@@ -5,6 +5,7 @@
 #ifndef ALAIN_BOARD_H
 #define ALAIN_BOARD_H
 #include <bitset>
+#include <memory>
 #include <vector>
 
 enum class GameState {
@@ -31,11 +32,8 @@ enum class Piece {
 class Board {
 public:
     Board();
-    ~Board();
-    Board(const Board& other);
-    Board& operator=(const Board& other);
 
-    [[nodiscard]] std::pair<std::array<std::array<std::string, 8>*, 8>*, std::bitset<64>> get_board() const;
+    [[nodiscard]] std::pair<const std::unique_ptr<std::array<std::unique_ptr<std::array<std::string, 8>>, 8>>&, std::bitset<64>> get_board() const;
     [[nodiscard]] GameState get_game_state() const;
     [[nodiscard]] PlayerTurn get_player_turn() const;
     std::vector<std::string>* get_moves();
@@ -54,7 +52,7 @@ private:
     bool is_move_possible(Piece p, const std::string& old_pos, const std::string& new_pos);
     bool opponent_piece_on_square(int pos64);
 
-    std::array<std::array<std::string, 8>*, 8>* _board;
+    std::unique_ptr<std::array<std::unique_ptr<std::array<std::string, 8>>, 8>> _board;
 
     std::bitset<64> w_pawns64, b_pawns64;
     std::bitset<64> w_rooks64, b_rooks64;

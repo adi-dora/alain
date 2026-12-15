@@ -5,6 +5,8 @@
 #include <gtest/gtest.h>
 #include "alain/board.h"
 
+
+// check the initial board setup
 TEST(BoardTest, CheckInitialBoard) {
     auto* b = new Board();
     auto [arr, bitboard] = b->get_board();

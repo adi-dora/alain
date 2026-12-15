@@ -3,8 +3,8 @@
 //
 
 #include "alain/board.h"
+#include <memory>
 
-#include <complex>
 
 constexpr std::string_view BACKRANK_INITIAL = "RNBQKBNR";
 constexpr std::string_view PAWNRANK_INITIAL = "PPPPPPPP";
@@ -12,7 +12,7 @@ constexpr std::string_view PAWNRANK_INITIAL = "PPPPPPPP";
 Board::Board() {
     turn = PlayerTurn::WHITE;
     game_state = GameState::IN_PROGRESS;
-    _board = new std::array<std::array<std::string, 8>*, 8>();
+    _board = std::make_unique<std::array<std::unique_ptr<std::array<std::string, 8>>, 8>>();
     full_board = 0;
     white_board = 0;
     black_board = 0;
@@ -74,10 +74,10 @@ void Board::initialize_board64() {
 
 void Board::initialize_board_arr() const {
     //TODO: assess validity and need for array-based board
-    const auto w_back_rank = new std::array<std::string, 8>();
-    const auto b_back_rank = new std::array<std::string, 8>();
-    const auto w_pawn_rank = new std::array<std::string, 8>();
-    const auto b_pawn_rank = new std::array<std::string, 8>();
+    auto w_back_rank = std::unique_ptr<std::array<std::string, 8>>();
+    auto b_back_rank = std::unique_ptr<std::array<std::string, 8>>();
+    auto w_pawn_rank = std::unique_ptr<std::array<std::string, 8>>();
+    auto b_pawn_rank = std::unique_ptr<std::array<std::string, 8>>();
     for (int i = 0; i < BACKRANK_INITIAL.size(); i++) {
         w_back_rank->at(i) = "W";
         w_back_rank->at(i) += BACKRANK_INITIAL[i];
@@ -93,18 +93,18 @@ void Board::initialize_board_arr() const {
     }
 
     for (int i = 2; i < 6; i++) {
-        _board->at(i) = new std::array<std::string, 8>();
+        _board->at(i) = std::unique_ptr<std::array<std::string, 8>>();
         _board->at(i)->fill(".");
     }
 
-    _board->at(0) = w_back_rank;
-    _board->at(1) = w_pawn_rank;
-    _board->at(6) = b_pawn_rank;
-    _board->at(7) = b_back_rank;
+    _board->at(0) = std::move(w_back_rank);
+    _board->at(1) = std::move(w_pawn_rank);
+    _board->at(6) = std::move(b_pawn_rank);
+    _board->at(7) = std::move(b_back_rank);
 
 }
 
-std::pair<std::array<std::array<std::string, 8>*, 8>*, std::bitset<64>> Board::get_board() const {
+std::pair<const std::unique_ptr<std::array<std::unique_ptr<std::array<std::string, 8>>, 8>>&, std::bitset<64>> Board::get_board() const {
     return {_board, full_board};
 }
 
@@ -205,8 +205,16 @@ bool Board::is_move_possible(const Piece p, const std::string &old_pos, const st
             return new_rank == old_rank + 1 && (new_file == old_file - 1 || new_file == old_file + 1) && opponent_piece_on_square(new_pos64);
 
         case Piece::KNIGHT:
-            //TODO: Add better bound checking for where knight can go
+            if ((std::abs(new_rank - old_rank) == 1 && std::abs(new_file - old_file) == 2) ||
+                (std::abs(new_rank - old_rank) == 2 && std::abs(new_file - old_file) == 1)) {
+
+                return path_clear(old_pos, new_pos);
+            }
+            return false;
+
+        case Piece::BISHOP:
             return path_clear(old_pos, new_pos);
+
 
     }
 
