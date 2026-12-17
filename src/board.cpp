@@ -44,7 +44,7 @@ void Board::initialize_board64() {
     white_board |= w_bishops64;
 
     b_bishops64 = 0b00100100;
-    black_board = w_bishops64;
+    black_board |= b_bishops64;
 
     w_queens64 = static_cast<unsigned long long>(0b00010000) << 56;
     white_board |= w_queens64;
