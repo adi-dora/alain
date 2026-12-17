@@ -3,8 +3,9 @@
 //
 
 #include "alain/engine.h"
+#include "alain/board.h"
 
-Engine::Engine(Board* board) {
-    _board = board;
+Engine::Engine(std::unique_ptr<Board> board) {
+    _board = std::move(board);
 
 }

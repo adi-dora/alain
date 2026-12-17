@@ -1,15 +1,10 @@
 #include <iostream>
-#include "alain/board.h"
-#include "alain/engine.h"
-
-// TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+#include "include/alain/board.h"
 
 int main() {
-    Board* b = new Board();
-
-
-
-
+    // auto b = std::make_unique<Board>();
+    Board b = Board();
+    std::cout << b.display_board(PlayerTurn::BLACK) << std::endl;
     return 0;
-    // TIP See CLion help at <a href="https://www.jetbrains.com/help/clion/">jetbrains.com/help/clion/</a>. Also, you can try interactive lessons for CLion by selecting 'Help | Learn IDE Features' from the main menu.
+
 }

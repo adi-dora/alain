@@ -4,18 +4,19 @@
 
 #ifndef ALAIN_ENGINE_H
 #define ALAIN_ENGINE_H
+#include <memory>
 #include <string>
-#include "board.h"
+
+class Board;
+
 
 class Engine {
 public:
-    Engine(Board* board);
-    ~Engine();
-    Engine(const Engine& other);
+    explicit Engine(std::unique_ptr<Board> board);
     std::string get_move();
 
 private:
-    Board* _board;
+    std::unique_ptr<Board> _board;
 
 };
 

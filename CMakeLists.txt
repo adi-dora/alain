@@ -3,10 +3,15 @@ project(alain)
 
 set(CMAKE_CXX_STANDARD 23)
 
-add_library(alain src/board.cpp src/engine.cpp)
+add_library(alain src/board.cpp src/engine.cpp
+        include/alain/parser.h
+        src/parser.cpp)
 add_executable(alain_exe main.cpp)
 
 target_include_directories(alain PUBLIC include)
+
+target_link_libraries(alain_exe PRIVATE alain)
+
 
 # gtest library
 include(FetchContent)
@@ -21,7 +26,8 @@ enable_testing()
 
 add_executable(run_tests
         tests/board.cpp
-        )
+        tests/engine.cpp
+)
 target_link_libraries(run_tests PRIVATE alain GTest::gtest_main)
 
 include(GoogleTest)
