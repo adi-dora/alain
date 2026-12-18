@@ -3,6 +3,8 @@
 //
 
 #include "alain/board.h"
+
+#include <complex>
 #include <memory>
 
 
@@ -237,10 +239,7 @@ bool Board::is_move_possible(const Piece& p, const std::string &old_pos, const s
         throw std::logic_error("No piece on current position");
     }
 
-    // bounds checking
-    if (new_pos64 < 0 || new_pos64 > 63 || new_rank > 7 || new_file > 7 || new_rank < 0 || new_file < 0) {
-        return false;
-    }
+    //TODO: Make sure board bound checking not necessary, since parse_pos should handle it
 
     if (!path_clear(old_pos, new_pos)) {
         return false;
@@ -248,12 +247,14 @@ bool Board::is_move_possible(const Piece& p, const std::string &old_pos, const s
     switch (p) {
         case Piece::PAWN:
             if (old_file == new_file) { // move pawn up
+                //TODO: pawn moving up, which is based on white board, need to move pawn downward for black; also account for path clear
                 if (old_rank == 2) {
                     return new_rank == old_rank + 1 || new_rank == old_rank + 2;
                 }
                 return new_rank == old_rank + 1;
             }
             // pawn capturing piece
+            //TODO: Handle en passant
             return new_rank == old_rank + 1 && (new_file == old_file - 1 || new_file == old_file + 1) && opponent_piece_on_square(new_pos64);
 
         case Piece::KNIGHT:
@@ -265,8 +266,31 @@ bool Board::is_move_possible(const Piece& p, const std::string &old_pos, const s
             return false;
 
         case Piece::BISHOP:
-            return path_clear(old_pos, new_pos);
+            if (std::abs(new_rank - old_rank) == std::abs(new_file - old_file)) {
 
+                return path_clear(old_pos, new_pos);
+            }
+            return false;
+
+        case Piece::ROOK:
+            if (new_rank == old_rank || new_file == old_file) {
+                return path_clear(old_pos, new_pos);
+            }
+            return false;
+
+        case Piece::QUEEN:
+            if (std::abs(new_rank - old_rank) == std::abs(new_file - old_file) || new_rank == old_rank || new_file == old_file) {
+
+                return path_clear(old_pos, new_pos);
+            }
+            return false;
+
+        case Piece::KING:
+            //TODO: need to check for castling and that the king can't go to a square that is being threatened by another peice
+            return false;
+
+        default:
+            throw std::invalid_argument("invalid piece type");
 
     }
 

@@ -5,7 +5,8 @@
 #include "alain/engine.h"
 #include "alain/board.h"
 
-Engine::Engine(std::unique_ptr<Board> board) {
+Engine::Engine(std::unique_ptr<Board> board, const PlayerTurn c) {
     _board = std::move(board);
+    color = c;
 
 }
